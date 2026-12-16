@@ -1,7 +1,6 @@
 --[[
-    Ego's Hub
-    HWID Lifetime Key System
-    Multi-Game Support
+    Ego's Hub v2
+    HWID Key + Multi Game
 ]]
 
 -- ===================== KEY SYSTEM =====================
@@ -20,13 +19,9 @@ local KEY_SYSTEM = {
 local function GetHWID()
     local hwid = "UNKNOWN"
     pcall(function()
-        if syn and syn.get_hwid then
-            hwid = syn.get_hwid()
-        elseif gethwid then
-            hwid = gethwid()
-        else
-            hwid = tostring(game:GetService("RbxAnalyticsService"):GetClientId())
-        end
+        if syn and syn.get_hwid then hwid = syn.get_hwid()
+        elseif gethwid then hwid = gethwid()
+        else hwid = tostring(game:GetService("RbxAnalyticsService"):GetClientId()) end
     end)
     return hwid
 end
@@ -36,16 +31,11 @@ local function IsKeyValid(key)
     for _, k in pairs(KEY_SYSTEM.ValidKeys) do
         if key == k:upper() then return true end
     end
-    if key:match("^EGO%-LIFETIME%-%w%w%w%w%-%w%w%w%w%-%w%w%w%w$") then
-        return true
-    end
-    return false
+    return key:match("^EGO%-LIFETIME%-%w%w%w%w%-%w%w%w%w%-%w%w%w%w$") ~= nil
 end
 
 local function SaveAuth(key, hwid)
-    if writefile then
-        pcall(writefile, KEY_SYSTEM.StorageFile, key .. "|" .. hwid)
-    end
+    if writefile then pcall(writefile, KEY_SYSTEM.StorageFile, key .. "|" .. hwid) end
 end
 
 local function LoadAuth()
@@ -56,87 +46,80 @@ local function LoadAuth()
             return parts[1], parts[2]
         end
     end
-    return nil, nil
 end
 
 local function KeyAuth()
     if not KEY_SYSTEM.Enabled then return true end
-
     local savedKey, savedHWID = LoadAuth()
     local currentHWID = GetHWID()
+    if savedKey and IsKeyValid(savedKey) and savedHWID == currentHWID then return true end
 
-    if savedKey and IsKeyValid(savedKey) and savedHWID == currentHWID then
-        return true
-    end
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "EgoKey"
+    gui.ResetOnSpawn = false
+    gui.Parent = game.CoreGui
 
-    local ScreenGui = Instance.new("ScreenGui")
-    ScreenGui.Name = "EgoKeyUI"
-    ScreenGui.ResetOnSpawn = false
-    ScreenGui.Parent = game:GetService("CoreGui")
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.new(0, 360, 0, 200)
+    frame.Position = UDim2.new(0.5, -180, 0.5, -100)
+    frame.BackgroundColor3 = Color3.fromRGB(16, 16, 20)
+    frame.Parent = gui
+    Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 10)
 
-    local Frame = Instance.new("Frame")
-    Frame.Size = UDim2.new(0, 360, 0, 200)
-    Frame.Position = UDim2.new(0.5, -180, 0.5, -100)
-    Frame.BackgroundColor3 = Color3.fromRGB(16, 16, 20)
-    Frame.BorderSizePixel = 0
-    Frame.Parent = ScreenGui
-    Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 10)
+    local title = Instance.new("TextLabel")
+    title.Size = UDim2.new(1, 0, 0, 40)
+    title.BackgroundTransparency = 1
+    title.Text = "Ego's Hub — Enter Key"
+    title.TextColor3 = Color3.fromRGB(255, 70, 70)
+    title.Font = Enum.Font.GothamBold
+    title.TextSize = 18
+    title.Parent = frame
 
-    local Title = Instance.new("TextLabel")
-    Title.Size = UDim2.new(1, 0, 0, 40)
-    Title.BackgroundTransparency = 1
-    Title.Text = "Ego's Hub — Enter Key"
-    Title.TextColor3 = Color3.fromRGB(255, 70, 70)
-    Title.Font = Enum.Font.GothamBold
-    Title.TextSize = 18
-    Title.Parent = Frame
+    local box = Instance.new("TextBox")
+    box.Size = UDim2.new(0.85, 0, 0, 36)
+    box.Position = UDim2.new(0.075, 0, 0.35, 0)
+    box.BackgroundColor3 = Color3.fromRGB(28, 28, 34)
+    box.TextColor3 = Color3.fromRGB(240, 240, 240)
+    box.PlaceholderText = "EGO-LIFETIME-XXXX-XXXX-XXXX"
+    box.Font = Enum.Font.Gotham
+    box.TextSize = 14
+    box.Parent = frame
+    Instance.new("UICorner", box).CornerRadius = UDim.new(0, 6)
 
-    local Box = Instance.new("TextBox")
-    Box.Size = UDim2.new(0.85, 0, 0, 36)
-    Box.Position = UDim2.new(0.075, 0, 0.35, 0)
-    Box.BackgroundColor3 = Color3.fromRGB(28, 28, 34)
-    Box.TextColor3 = Color3.fromRGB(230, 230, 230)
-    Box.PlaceholderText = "EGO-LIFETIME-XXXX-XXXX-XXXX"
-    Box.Font = Enum.Font.Gotham
-    Box.TextSize = 14
-    Box.ClearTextOnFocus = false
-    Box.Parent = Frame
-    Instance.new("UICorner", Box).CornerRadius = UDim.new(0, 6)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0.85, 0, 0, 36)
+    btn.Position = UDim2.new(0.075, 0, 0.62, 0)
+    btn.BackgroundColor3 = Color3.fromRGB(190, 40, 40)
+    btn.Text = "Unlock"
+    btn.TextColor3 = Color3.new(1, 1, 1)
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 15
+    btn.Parent = frame
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
 
-    local Submit = Instance.new("TextButton")
-    Submit.Size = UDim2.new(0.85, 0, 0, 36)
-    Submit.Position = UDim2.new(0.075, 0, 0.62, 0)
-    Submit.BackgroundColor3 = Color3.fromRGB(190, 40, 40)
-    Submit.Text = "Unlock"
-    Submit.TextColor3 = Color3.fromRGB(255, 255, 255)
-    Submit.Font = Enum.Font.GothamBold
-    Submit.TextSize = 15
-    Submit.Parent = Frame
-    Instance.new("UICorner", Submit).CornerRadius = UDim.new(0, 6)
-
-    local Status = Instance.new("TextLabel")
-    Status.Size = UDim2.new(1, -20, 0, 20)
-    Status.Position = UDim2.new(0, 10, 0.85, 0)
-    Status.BackgroundTransparency = 1
-    Status.Text = "Key will bind to this HWID"
-    Status.TextColor3 = Color3.fromRGB(150, 150, 160)
-    Status.Font = Enum.Font.Gotham
-    Status.TextSize = 12
-    Status.Parent = Frame
+    local status = Instance.new("TextLabel")
+    status.Size = UDim2.new(1, -20, 0, 20)
+    status.Position = UDim2.new(0, 10, 0.85, 0)
+    status.BackgroundTransparency = 1
+    status.Text = "Key binds to this HWID"
+    status.TextColor3 = Color3.fromRGB(150, 150, 160)
+    status.Font = Enum.Font.Gotham
+    status.TextSize = 12
+    status.Parent = frame
 
     local authorized = false
-    Submit.MouseButton1Click:Connect(function()
-        local key = Box.Text:gsub("%s+", ""):upper()
+    btn.MouseButton1Click:Connect(function()
+        local key = box.Text:gsub("%s+", ""):upper()
         if IsKeyValid(key) then
             SaveAuth(key, currentHWID)
             authorized = true
-            Status.Text = "Key accepted — loading..."
-            Status.TextColor3 = Color3.fromRGB(80, 255, 120)
-            task.wait(0.5)
-            ScreenGui:Destroy()
+            status.Text = "Accepted — loading..."
+            status.TextColor3 = Color3.fromRGB(80, 255, 120)
+            task.wait(0.4)
+            gui:Destroy()
         else
-            Status.Text = "Invalid key"
-            Status.TextColor3 = Color3.fromRGB(255, 80, 80)
+            status.Text = "Invalid key"
+            status.TextColor3 = Color3.fromRGB(255, 80, 80)
         end
     end)
 
@@ -149,15 +132,15 @@ if not KeyAuth() then return end
 -- ===================== SERVICES =====================
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
+local UIS = game:GetService("UserInputService")
 local Lighting = game:GetService("Lighting")
+local TweenService = game:GetService("TweenService")
 local TeleportService = game:GetService("TeleportService")
-local HttpService = game:GetService("HttpService")
 local LocalPlayer = Players.LocalPlayer
 local Camera = workspace.CurrentCamera
 local PlaceId = game.PlaceId
 
-local Supported = {
+local Games = {
     [70945690622875]  = "Anime Ball Knowledge",
     [138981797239274] = "Choose The Stronger Blue Lock",
     [93978595733734]  = "Violence District",
@@ -173,152 +156,149 @@ local Supported = {
     [17282336195]     = "Anime Guardians X",
 }
 
-local GameName = Supported[PlaceId] or "Universal"
+local GameName = Games[PlaceId] or "Universal"
 
 -- ===================== STATE =====================
-local State = {
-    ESP = false, ESP_Box = true, ESP_Name = true, ESP_Distance = true,
-    Speed = false, SpeedValue = 50,
-    Jump = false, JumpValue = 75,
+local S = {
+    Speed = false, SpeedVal = 50,
     Fly = false, FlySpeed = 60,
-    Noclip = false, InfiniteJump = false,
-    FullBright = false,
-    Aimbot = false, Aimbot_FOV = 120, Aimbot_Smooth = 0.2,
+    Noclip = false,
+    InfJump = false,
+    ESP = false,
+    Fullbright = false,
 }
 
 -- ===================== UI =====================
-local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "EgosHub"
-ScreenGui.ResetOnSpawn = false
-ScreenGui.Parent = game:GetService("CoreGui")
+local gui = Instance.new("ScreenGui")
+gui.Name = "EgosHub"
+gui.ResetOnSpawn = false
+gui.Parent = game.CoreGui
 
-local Main = Instance.new("Frame")
-Main.Size = UDim2.new(0, 500, 0, 360)
-Main.Position = UDim2.new(0.5, -250, 0.5, -180)
-Main.BackgroundColor3 = Color3.fromRGB(16, 16, 20)
-Main.BorderSizePixel = 0
-Main.Active = true
-Main.Draggable = true
-Main.Parent = ScreenGui
-Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 10)
+local main = Instance.new("Frame")
+main.Size = UDim2.new(0, 480, 0, 380)
+main.Position = UDim2.new(0.5, -240, 0.5, -190)
+main.BackgroundColor3 = Color3.fromRGB(14, 14, 18)
+main.BorderSizePixel = 0
+main.Active = true
+main.Draggable = true
+main.Parent = gui
+Instance.new("UICorner", main).CornerRadius = UDim.new(0, 10)
 
-local Top = Instance.new("Frame")
-Top.Size = UDim2.new(1, 0, 0, 36)
-Top.BackgroundColor3 = Color3.fromRGB(22, 22, 28)
-Top.BorderSizePixel = 0
-Top.Parent = Main
-Instance.new("UICorner", Top).CornerRadius = UDim.new(0, 10)
+local top = Instance.new("Frame")
+top.Size = UDim2.new(1, 0, 0, 36)
+top.BackgroundColor3 = Color3.fromRGB(20, 20, 26)
+top.BorderSizePixel = 0
+top.Parent = main
+Instance.new("UICorner", top).CornerRadius = UDim.new(0, 10)
 
-local Title = Instance.new("TextLabel")
-Title.Size = UDim2.new(1, -50, 1, 0)
-Title.Position = UDim2.new(0, 12, 0, 0)
-Title.BackgroundTransparency = 1
-Title.Text = "Ego's Hub | " .. GameName
-Title.TextColor3 = Color3.fromRGB(255, 70, 70)
-Title.Font = Enum.Font.GothamBold
-Title.TextSize = 15
-Title.TextXAlignment = Enum.TextXAlignment.Left
-Title.Parent = Top
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -40, 1, 0)
+title.Position = UDim2.new(0, 12, 0, 0)
+title.BackgroundTransparency = 1
+title.Text = "Ego's Hub | " .. GameName
+title.TextColor3 = Color3.fromRGB(255, 70, 70)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 15
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = top
 
-local Close = Instance.new("TextButton")
-Close.Size = UDim2.new(0, 28, 0, 28)
-Close.Position = UDim2.new(1, -32, 0, 4)
-Close.BackgroundColor3 = Color3.fromRGB(40, 20, 20)
-Close.Text = "X"
-Close.TextColor3 = Color3.fromRGB(255, 100, 100)
-Close.Font = Enum.Font.GothamBold
-Close.TextSize = 14
-Close.Parent = Top
-Instance.new("UICorner", Close).CornerRadius = UDim.new(0, 6)
-Close.MouseButton1Click:Connect(function() ScreenGui:Destroy() end)
+local close = Instance.new("TextButton")
+close.Size = UDim2.new(0, 28, 0, 28)
+close.Position = UDim2.new(1, -32, 0, 4)
+close.BackgroundColor3 = Color3.fromRGB(40, 18, 18)
+close.Text = "X"
+close.TextColor3 = Color3.fromRGB(255, 100, 100)
+close.Font = Enum.Font.GothamBold
+close.TextSize = 14
+close.Parent = top
+Instance.new("UICorner", close).CornerRadius = UDim.new(0, 6)
+close.MouseButton1Click:Connect(function() gui:Destroy() end)
 
-local Container = Instance.new("ScrollingFrame")
-Container.Size = UDim2.new(1, -16, 1, -50)
-Container.Position = UDim2.new(0, 8, 0, 44)
-Container.BackgroundTransparency = 1
-Container.BorderSizePixel = 0
-Container.ScrollBarThickness = 4
-Container.AutomaticCanvasSize = Enum.AutomaticSize.Y
-Container.CanvasSize = UDim2.new(0, 0, 0, 0)
-Container.Parent = Main
+local scroll = Instance.new("ScrollingFrame")
+scroll.Size = UDim2.new(1, -16, 1, -50)
+scroll.Position = UDim2.new(0, 8, 0, 44)
+scroll.BackgroundTransparency = 1
+scroll.BorderSizePixel = 0
+scroll.ScrollBarThickness = 4
+scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+scroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+scroll.Parent = main
 
-local List = Instance.new("UIListLayout")
-List.Padding = UDim.new(0, 6)
-List.Parent = Container
+local list = Instance.new("UIListLayout")
+list.Padding = UDim.new(0, 6)
+list.Parent = scroll
 
-local function AddToggle(text, default, callback)
-    local Holder = Instance.new("Frame")
-    Holder.Size = UDim2.new(1, 0, 0, 32)
-    Holder.BackgroundColor3 = Color3.fromRGB(24, 24, 30)
-    Holder.BorderSizePixel = 0
-    Holder.Parent = Container
-    Instance.new("UICorner", Holder).CornerRadius = UDim.new(0, 6)
+local function toggle(text, default, callback)
+    local holder = Instance.new("Frame")
+    holder.Size = UDim2.new(1, 0, 0, 32)
+    holder.BackgroundColor3 = Color3.fromRGB(22, 22, 28)
+    holder.BorderSizePixel = 0
+    holder.Parent = scroll
+    Instance.new("UICorner", holder).CornerRadius = UDim.new(0, 6)
 
-    local Label = Instance.new("TextLabel")
-    Label.Size = UDim2.new(1, -50, 1, 0)
-    Label.Position = UDim2.new(0, 10, 0, 0)
-    Label.BackgroundTransparency = 1
-    Label.Text = text
-    Label.TextColor3 = Color3.fromRGB(220, 220, 220)
-    Label.Font = Enum.Font.Gotham
-    Label.TextSize = 13
-    Label.TextXAlignment = Enum.TextXAlignment.Left
-    Label.Parent = Holder
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(1, -50, 1, 0)
+    label.Position = UDim2.new(0, 10, 0, 0)
+    label.BackgroundTransparency = 1
+    label.Text = text
+    label.TextColor3 = Color3.fromRGB(220, 220, 220)
+    label.Font = Enum.Font.Gotham
+    label.TextSize = 13
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.Parent = holder
 
-    local Btn = Instance.new("TextButton")
-    Btn.Size = UDim2.new(0, 36, 0, 20)
-    Btn.Position = UDim2.new(1, -44, 0.5, -10)
-    Btn.BackgroundColor3 = default and Color3.fromRGB(180, 40, 40) or Color3.fromRGB(50, 50, 58)
-    Btn.Text = ""
-    Btn.Parent = Holder
-    Instance.new("UICorner", Btn).CornerRadius = UDim.new(0, 10)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0, 36, 0, 20)
+    btn.Position = UDim2.new(1, -44, 0.5, -10)
+    btn.BackgroundColor3 = default and Color3.fromRGB(180, 40, 40) or Color3.fromRGB(50, 50, 58)
+    btn.Text = ""
+    btn.Parent = holder
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 10)
 
-    local state = default
-    Btn.MouseButton1Click:Connect(function()
-        state = not state
-        Btn.BackgroundColor3 = state and Color3.fromRGB(180, 40, 40) or Color3.fromRGB(50, 50, 58)
-        if callback then callback(state) end
+    local on = default
+    btn.MouseButton1Click:Connect(function()
+        on = not on
+        btn.BackgroundColor3 = on and Color3.fromRGB(180, 40, 40) or Color3.fromRGB(50, 50, 58)
+        if callback then callback(on) end
     end)
 end
 
-local function AddButton(text, callback)
-    local Btn = Instance.new("TextButton")
-    Btn.Size = UDim2.new(1, 0, 0, 32)
-    Btn.BackgroundColor3 = Color3.fromRGB(36, 28, 28)
-    Btn.Text = text
-    Btn.TextColor3 = Color3.fromRGB(255, 120, 120)
-    Btn.Font = Enum.Font.GothamBold
-    Btn.TextSize = 13
-    Btn.Parent = Container
-    Instance.new("UICorner", Btn).CornerRadius = UDim.new(0, 6)
-    Btn.MouseButton1Click:Connect(function() if callback then callback() end end)
+local function button(text, callback)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, 0, 0, 32)
+    btn.BackgroundColor3 = Color3.fromRGB(34, 26, 26)
+    btn.Text = text
+    btn.TextColor3 = Color3.fromRGB(255, 120, 120)
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 13
+    btn.Parent = scroll
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+    btn.MouseButton1Click:Connect(function() if callback then callback() end end)
 end
 
-local function AddLabel(text)
-    local Label = Instance.new("TextLabel")
-    Label.Size = UDim2.new(1, 0, 0, 22)
-    Label.BackgroundTransparency = 1
-    Label.Text = text
-    Label.TextColor3 = Color3.fromRGB(150, 150, 160)
-    Label.Font = Enum.Font.Gotham
-    Label.TextSize = 12
-    Label.TextXAlignment = Enum.TextXAlignment.Left
-    Label.Parent = Container
+local function label(text)
+    local l = Instance.new("TextLabel")
+    l.Size = UDim2.new(1, 0, 0, 22)
+    l.BackgroundTransparency = 1
+    l.Text = text
+    l.TextColor3 = Color3.fromRGB(140, 140, 150)
+    l.Font = Enum.Font.Gotham
+    l.TextSize = 12
+    l.TextXAlignment = Enum.TextXAlignment.Left
+    l.Parent = scroll
 end
 
--- ===================== FEATURES =====================
-AddLabel("Detected: " .. GameName)
-AddLabel("PlaceId: " .. tostring(PlaceId))
+-- ===================== UNIVERSAL =====================
+label("Detected: " .. GameName)
 
--- Movement
-AddToggle("Speed Hack", false, function(v)
-    State.Speed = v
+toggle("Speed Hack", false, function(v)
+    S.Speed = v
     local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
-    if hum then hum.WalkSpeed = v and State.SpeedValue or 16 end
+    if hum then hum.WalkSpeed = v and S.SpeedVal or 16 end
 end)
 
-AddToggle("Fly", false, function(v)
-    State.Fly = v
+toggle("Fly", false, function(v)
+    S.Fly = v
     local char = LocalPlayer.Character
     if not char then return end
     local hrp = char:FindFirstChild("HumanoidRootPart")
@@ -331,18 +311,17 @@ AddToggle("Fly", false, function(v)
         bv.MaxForce = Vector3.new(9e9, 9e9, 9e9)
         bv.Parent = hrp
         hum.PlatformStand = true
-
         RunService:BindToRenderStep("EgoFly", Enum.RenderPriority.Character.Value, function()
-            if not State.Fly or not hrp.Parent then return end
+            if not S.Fly or not hrp.Parent then return end
             local cam = Camera.CFrame
             local dir = Vector3.zero
-            if UserInputService:IsKeyDown(Enum.KeyCode.W) then dir += cam.LookVector end
-            if UserInputService:IsKeyDown(Enum.KeyCode.S) then dir -= cam.LookVector end
-            if UserInputService:IsKeyDown(Enum.KeyCode.A) then dir -= cam.RightVector end
-            if UserInputService:IsKeyDown(Enum.KeyCode.D) then dir += cam.RightVector end
-            if UserInputService:IsKeyDown(Enum.KeyCode.Space) then dir += Vector3.yAxis end
-            if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then dir -= Vector3.yAxis end
-            bv.Velocity = dir.Magnitude > 0 and dir.Unit * State.FlySpeed or Vector3.zero
+            if UIS:IsKeyDown(Enum.KeyCode.W) then dir += cam.LookVector end
+            if UIS:IsKeyDown(Enum.KeyCode.S) then dir -= cam.LookVector end
+            if UIS:IsKeyDown(Enum.KeyCode.A) then dir -= cam.RightVector end
+            if UIS:IsKeyDown(Enum.KeyCode.D) then dir += cam.RightVector end
+            if UIS:IsKeyDown(Enum.KeyCode.Space) then dir += Vector3.yAxis end
+            if UIS:IsKeyDown(Enum.KeyCode.LeftControl) then dir -= Vector3.yAxis end
+            bv.Velocity = dir.Magnitude > 0 and dir.Unit * S.FlySpeed or Vector3.zero
         end)
     else
         RunService:UnbindFromRenderStep("EgoFly")
@@ -351,8 +330,8 @@ AddToggle("Fly", false, function(v)
     end
 end)
 
-AddToggle("Noclip", false, function(v)
-    State.Noclip = v
+toggle("Noclip", false, function(v)
+    S.Noclip = v
     if v then
         RunService:BindToRenderStep("EgoNoclip", Enum.RenderPriority.Character.Value, function()
             local char = LocalPlayer.Character
@@ -367,23 +346,17 @@ AddToggle("Noclip", false, function(v)
     end
 end)
 
-AddToggle("Infinite Jump", false, function(v) State.InfiniteJump = v end)
+toggle("Infinite Jump", false, function(v) S.InfJump = v end)
 
-UserInputService.JumpRequest:Connect(function()
-    if State.InfiniteJump then
+UIS.JumpRequest:Connect(function()
+    if S.InfJump then
         local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
         if hum then hum:ChangeState(Enum.HumanoidStateType.Jumping) end
     end
 end)
 
--- Visuals
-AddToggle("ESP", false, function(v)
-    State.ESP = v
-    -- simple ESP toggle (expandable)
-end)
-
-AddToggle("Fullbright", false, function(v)
-    State.FullBright = v
+toggle("Fullbright", false, function(v)
+    S.Fullbright = v
     if v then
         Lighting.Brightness = 2
         Lighting.ClockTime = 14
@@ -395,30 +368,105 @@ AddToggle("Fullbright", false, function(v)
     end
 end)
 
--- Game Specific Notice
-AddLabel(" ")
-AddLabel("--- Game Features ---")
-if Supported[PlaceId] then
-    AddLabel("Game module loaded for: " .. GameName)
-    AddLabel("Extra features available for this game")
+-- ===================== GAME SPECIFIC =====================
+label(" ")
+label("--- " .. GameName .. " Features ---")
+
+if PlaceId == 70945690622875 then -- Anime Ball Knowledge
+    label("Rare Answer Game")
+
+    button("Auto Rare Answer (try SSS)", function()
+        -- tries to find the answer box and fill a rare-style answer
+        for _, gui in pairs(LocalPlayer.PlayerGui:GetDescendants()) do
+            if gui:IsA("TextBox") and (gui.PlaceholderText:lower():find("answer") or gui.PlaceholderText:lower():find("type")) then
+                gui.Text = "Lelouch vi Britannia" -- example rare-ish
+                break
+            end
+        end
+    end)
+
+    button("Auto Lock In", function()
+        for _, gui in pairs(LocalPlayer.PlayerGui:GetDescendants()) do
+            if gui:IsA("TextButton") and (gui.Text:lower():find("lock") or gui.Text:lower():find("submit") or gui.Text:lower():find("enter")) then
+                firesignal(gui.MouseButton1Click)
+                break
+            end
+        end
+    end)
+
+    button("Clear Answer Box", function()
+        for _, gui in pairs(LocalPlayer.PlayerGui:GetDescendants()) do
+            if gui:IsA("TextBox") then gui.Text = "" end
+        end
+    end)
+
+elseif PlaceId == 142823291 then -- Murder Mystery 2
+    label("MM2 Module")
+    button("Role ESP (basic)", function()
+        -- simple name tags for now
+        for _, plr in pairs(Players:GetPlayers()) do
+            if plr ~= LocalPlayer and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+                local bill = Instance.new("BillboardGui")
+                bill.Size = UDim2.new(0, 100, 0, 30)
+                bill.StudsOffset = Vector3.new(0, 3, 0)
+                bill.AlwaysOnTop = true
+                bill.Adornee = plr.Character.HumanoidRootPart
+                bill.Parent = plr.Character.HumanoidRootPart
+                local txt = Instance.new("TextLabel")
+                txt.Size = UDim2.new(1, 0, 1, 0)
+                txt.BackgroundTransparency = 1
+                txt.Text = plr.Name
+                txt.TextColor3 = Color3.fromRGB(255, 80, 80)
+                txt.Font = Enum.Font.GothamBold
+                txt.TextSize = 12
+                txt.Parent = bill
+            end
+        end
+    end)
+
+elseif PlaceId == 93978595733734 then -- Violence District
+    label("Violence District Module")
+    button("ESP All Players", function()
+        for _, plr in pairs(Players:GetPlayers()) do
+            if plr ~= LocalPlayer and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+                local bill = Instance.new("BillboardGui")
+                bill.Size = UDim2.new(0, 120, 0, 30)
+                bill.StudsOffset = Vector3.new(0, 3, 0)
+                bill.AlwaysOnTop = true
+                bill.Adornee = plr.Character.HumanoidRootPart
+                bill.Parent = plr.Character.HumanoidRootPart
+                local txt = Instance.new("TextLabel")
+                txt.Size = UDim2.new(1, 0, 1, 0)
+                txt.BackgroundTransparency = 1
+                txt.Text = plr.Name
+                txt.TextColor3 = Color3.fromRGB(255, 60, 60)
+                txt.Font = Enum.Font.GothamBold
+                txt.TextSize = 12
+                txt.Parent = bill
+            end
+        end
+    end)
+
 else
-    AddLabel("Universal mode (no specific module)")
+    label("Universal features active")
+    label("More specific modules can be added later")
 end
 
--- Misc
-AddButton("Rejoin", function()
+-- ===================== MISC =====================
+label(" ")
+button("Rejoin", function()
     TeleportService:Teleport(PlaceId, LocalPlayer)
 end)
 
-AddButton("Destroy Hub", function()
-    ScreenGui:Destroy()
+button("Destroy Hub", function()
+    gui:Destroy()
 end)
 
 -- Toggle UI
-UserInputService.InputBegan:Connect(function(input, gpe)
+UIS.InputBegan:Connect(function(input, gpe)
     if not gpe and input.KeyCode == Enum.KeyCode.RightShift then
-        Main.Visible = not Main.Visible
+        main.Visible = not main.Visible
     end
 end)
 
-print("[Ego's Hub] Loaded on " .. GameName)
+print("[Ego's Hub] Loaded → " .. GameName)
